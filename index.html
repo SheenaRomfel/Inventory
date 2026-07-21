@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kenlex Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-2: #f0efeb;
+    --line: #e2e0d9;
+    --text: #23211d;
+    --text-dim: #6b6a63;
+    --ok: #2f8f5b;
+    --ok-bg: #e6f4ec;
+    --warn: #b4740e;
+    --warn-bg: #fbf0dd;
+    --crit: #c1432f;
+    --crit-bg: #fbe9e6;
+    --accent: #2f6f8f;
+    --accent-bg: #e7f0f4;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans); min-height:100vh; font-size:15px; line-height:1.45;
+  }
+
+  header{
+    padding:24px 28px; border-bottom:1px solid var(--line); background:var(--surface);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand-mark{
+    width:40px;height:40px;border-radius:10px;
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800; color:#fff; font-size:15px;
+  }
+  h1{font-size:19px; margin:0; font-weight:700;}
+  .sub{color:var(--text-dim); font-size:13px; margin-top:2px;}
+  .status{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim);}
+  .dot{width:9px;height:9px;border-radius:50%; background:var(--text-dim);}
+  .dot.live{background:var(--ok);}
+  .dot.down{background:var(--crit);}
+  button.link-btn{
+    background:none;border:1px solid var(--line);color:var(--text-dim);
+    font-size:12.5px; padding:6px 12px; border-radius:8px; cursor:pointer;
+  }
+  button.link-btn:hover{border-color:var(--text-dim); color:var(--text);}
+
+  main{max-width:1100px; margin:0 auto; padding:24px 28px 80px;}
+
+  .intro{
+    background:var(--accent-bg); border:1px solid #cfe0e7; border-radius:12px;
+    padding:16px 18px; margin-bottom:28px; font-size:14px; color:#1f4d63;
+  }
+  .intro b{color:#153749;}
+
+  section{margin-bottom:36px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px;}
+  .section-head h2{font-size:16px; margin:0; font-weight:700;}
+  .section-head p{margin:2px 0 0; font-size:13px; color:var(--text-dim);}
+  .section-head .count{font-size:12.5px; color:var(--text-dim);}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:12px;}
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; position:relative;
+  }
+  .card .name{font-weight:700; font-size:15px; margin:0 0 10px;}
+  .card .qty{font-size:30px; font-weight:800; line-height:1;}
+  .card .qty span{font-size:13px; color:var(--text-dim); font-weight:500; margin-left:6px;}
+  .fill-track{background:var(--surface-2); border-radius:20px; height:8px; margin-top:12px; overflow:hidden;}
+  .fill-bar{height:100%; border-radius:20px; background:var(--ok);}
+  .fill-bar.warn{background:var(--warn);}
+  .fill-bar.crit{background:var(--crit);}
+  .card.crit{border-color:#eec3ba;}
+  .card.warn{border-color:#f0dba9;}
+  .badge{position:absolute; top:14px; right:14px; font-size:11px; padding:4px 9px; border-radius:20px; font-weight:600;}
+  .badge.warn{background:var(--warn-bg); color:var(--warn);}
+  .badge.crit{background:var(--crit-bg); color:var(--crit);}
+
+  .panel{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:22px 22px;}
+  .form-row{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;}
+  .form-row.three{grid-template-columns:1fr 1fr 1fr;}
+  label{display:block; font-size:12.5px; color:var(--text-dim); font-weight:600; margin-bottom:6px;}
+  label .hint{font-weight:400; color:var(--text-dim);}
+  input, select, textarea{
+    width:100%; background:var(--surface); border:1px solid var(--line); color:var(--text);
+    padding:11px 12px; border-radius:8px; font-family:var(--sans); font-size:14.5px;
+  }
+  input:focus, select:focus, textarea:focus{outline:none; border-color:var(--accent);}
+  textarea{resize:vertical; min-height:44px;}
+
+  .type-pick{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px;}
+  .type-pick button{
+    padding:12px 8px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface);
+    color:var(--text); cursor:pointer; font-family:var(--sans); text-align:left;
+  }
+  .type-pick button .t-title{font-weight:700; font-size:14px; display:block;}
+  .type-pick button .t-sub{font-size:11.5px; color:var(--text-dim); display:block; margin-top:2px;}
+  .type-pick button.active[data-t="IN"]{background:var(--ok-bg); border-color:var(--ok);}
+  .type-pick button.active[data-t="RETURN"]{background:var(--ok-bg); border-color:var(--ok);}
+  .type-pick button.active[data-t="OUT"]{background:var(--crit-bg); border-color:var(--crit);}
+  .type-pick button.active[data-t="TRANSFER"]{background:var(--warn-bg); border-color:var(--warn);}
+
+  .submit-row{display:flex; justify-content:flex-end; align-items:center; gap:12px;}
+  .msg{font-size:13px; color:var(--text-dim);}
+  .msg.ok{color:var(--ok); font-weight:600;}
+  .msg.err{color:var(--crit); font-weight:600;}
+  button.primary{
+    background:var(--accent); color:#fff; border:none; padding:12px 22px;
+    border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;
+  }
+  button.primary:hover{background:#255a75;}
+  button.primary:disabled{opacity:.5; cursor:default;}
+
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th{
+    text-align:left; font-size:12px; font-weight:700; color:var(--text-dim);
+    padding:10px 14px; border-bottom:1px solid var(--line); background:var(--surface-2);
+  }
+  td{padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .pill{font-size:12px; padding:3px 10px; border-radius:20px; display:inline-block; font-weight:600;}
+  .pill.IN, .pill.RETURN{background:var(--ok-bg); color:var(--ok);}
+  .pill.OUT{background:var(--crit-bg); color:var(--crit);}
+  .pill.TRANSFER{background:var(--warn-bg); color:var(--warn);}
+  .empty{color:var(--text-dim); font-size:14px; padding:26px; text-align:center;}
+
+  .overlay{
+    position:fixed; inset:0; background:#23211dcc; display:flex; align-items:center; justify-content:center;
+    z-index:50; padding:20px;
+  }
+  .connect-box{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:28px 30px;
+    max-width:440px; width:100%;
+  }
+  .connect-box h2{font-size:17px; margin:0 0 6px;}
+  .connect-box p{color:var(--text-dim); font-size:13.5px; line-height:1.55; margin:0 0 18px;}
+  .connect-box label{margin-top:14px;}
+  .hidden{display:none !important;}
+
+  @media (max-width:640px){
+    .form-row, .form-row.three{grid-template-columns:1fr;}
+    .type-pick{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div id="connect-overlay" class="overlay hidden">
+  <div class="connect-box">
+    <h2>Can't connect right now</h2>
+    <p>If this keeps happening, paste your Supabase project's URL and key below (from Project Settings → API in Supabase).</p>
+    <label>Project URL</label>
+    <input id="cfg-url" placeholder="https://xxxxx.supabase.co" />
+    <label>Key</label>
+    <input id="cfg-key" placeholder="eyJhbGciOi..." />
+    <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
+      <span id="cfg-msg" class="msg"></span>
+      <button class="primary" id="cfg-save">Connect</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">KX</div>
+    <div>
+      <h1>Kenlex Inventory</h1>
+      <div class="sub">Equipment stock tracker</div>
+    </div>
+  </div>
+  <div class="status">
+    <span class="dot" id="status-dot"></span>
+    <span id="status-text">connecting…</span>
+    <button class="link-btn" id="reconfigure">Settings</button>
+  </div>
+</header>
+
+<main>
+
+  <div class="intro">
+    <b>How this works:</b> the cards below show how much of each item you currently have.
+    Every time stock moves — comes in, goes out, gets returned, or is sent to a site —
+    log it in the form and the numbers update automatically.
+  </div>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>What's in stock</h2>
+        <p>Updated automatically every time you log a change below.</p>
+      </div>
+      <span class="count" id="items-count"></span>
+    </div>
+    <div class="grid" id="items-grid">
+      <div class="empty">Loading stock…</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Log a change</h2>
+        <p>Pick what happened, then fill in the details.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="type-pick" id="type-pick">
+        <button data-t="OUT" class="active">
+          <span class="t-title">Stock Out</span>
+          <span class="t-sub">Given out, used, or deployed</span>
+        </button>
+        <button data-t="IN">
+          <span class="t-title">Stock In</span>
+          <span class="t-sub">New stock received</span>
+        </button>
+        <button data-t="RETURN">
+          <span class="t-title">Returned</span>
+          <span class="t-sub">Came back to you</span>
+        </button>
+        <button data-t="TRANSFER">
+          <span class="t-title">Sent to a Site</span>
+          <span class="t-sub">Moved to a warehouse or install</span>
+        </button>
+      </div>
+      <div class="form-row three">
+        <div>
+          <label>Item</label>
+          <select id="f-item"></select>
+        </div>
+        <div>
+          <label>How many</label>
+          <input id="f-qty" type="number" min="1" step="1" placeholder="e.g. 5" />
+        </div>
+        <div>
+          <label>Date</label>
+          <input id="f-date" type="date" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Where <span class="hint">— warehouse, site, or a person's name</span></label>
+          <input id="f-location" list="location-options" placeholder="e.g. Parang Warehouse" />
+          <datalist id="location-options"></datalist>
+        </div>
+        <div>
+          <label>Reference <span class="hint">— site code, PO number (optional)</span></label>
+          <input id="f-reference" placeholder="e.g. ES-127139" />
+        </div>
+      </div>
+      <div class="form-row" style="grid-template-columns:1fr;">
+        <div>
+          <label>Notes <span class="hint">(optional)</span></label>
+          <textarea id="f-notes" placeholder="Anything else worth noting"></textarea>
+        </div>
+      </div>
+      <div class="submit-row">
+        <span class="msg" id="form-msg"></span>
+        <button class="primary" id="f-submit">Save this change</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Where stock currently is</h2>
+        <p>What's been sent out and hasn't come back yet.</p>
+      </div>
+      <span class="count" id="location-count"></span>
+    </div>
+    <div class="panel" style="padding:0; overflow:auto;">
+      <table id="location-table">
+        <thead><tr><th>Location</th><th>Item</th><th style="text-align:right;">Quantity</th></tr></thead>
+        <tbody><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Recent activity</h2>
+        <p>The last changes logged, newest first.</p>
+      </div>
+      <span class="count" id="tx-count"></span>
+    </div>
+    <div class="panel" style="padding:0; overflow:auto;">
+      <table id="tx-table">
+        <thead><tr><th>Date</th><th>What happened</th><th>Item</th><th style="text-align:right;">Qty</th><th>Where</th><th>Notes</th></tr></thead>
+        <tbody><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const CFG_KEY = 'kenlex-supabase-config';
+const DEFAULT_CFG = {
+  url: 'https://mstzxhutwdyztmgfmofe.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1zdHp4aHV0d2R5enRtZ2Ztb2ZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1MzE5NDIsImV4cCI6MjEwMDEwNzk0Mn0.uZCbCldG0YVGEY9PBFRTneYNfa6PykJuMtNdDAmjErs',
+};
+let supabase = null;
+let items = [];
+let locations = [];
+let selectedType = 'OUT';
+
+const TYPE_LABEL = { IN: 'Stock In', OUT: 'Stock Out', RETURN: 'Returned', TRANSFER: 'Sent to a Site' };
+
+async function loadConfig(){
+  try{
+    if (window.storage){
+      const r = await window.storage.get(CFG_KEY, false);
+      if (r && r.value) return JSON.parse(r.value);
+    }
+  }catch(e){}
+  try{
+    const raw = localStorage.getItem(CFG_KEY);
+    if (raw) return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+async function saveConfig(cfg){
+  const raw = JSON.stringify(cfg);
+  try{ if (window.storage) await window.storage.set(CFG_KEY, raw, false); }catch(e){}
+  try{ localStorage.setItem(CFG_KEY, raw); }catch(e){}
+}
+
+function setStatus(state, text){
+  const dot = document.getElementById('status-dot');
+  dot.className = 'dot' + (state === 'live' ? ' live' : state === 'down' ? ' down' : '');
+  document.getElementById('status-text').textContent = text;
+}
+
+function showConnectOverlay(prefillErr){
+  document.getElementById('connect-overlay').classList.remove('hidden');
+  if (prefillErr) document.getElementById('cfg-msg').textContent = prefillErr;
+}
+function hideConnectOverlay(){
+  document.getElementById('connect-overlay').classList.add('hidden');
+}
+
+document.getElementById('cfg-save').addEventListener('click', async () => {
+  const url = document.getElementById('cfg-url').value.trim();
+  const key = document.getElementById('cfg-key').value.trim();
+  const msg = document.getElementById('cfg-msg');
+  if (!url || !key){ msg.textContent = 'Please fill in both fields'; msg.className='msg err'; return; }
+  msg.textContent = 'Connecting…'; msg.className = 'msg';
+  const ok = await tryConnect(url, key);
+  if (ok){
+    await saveConfig({ url, key });
+    hideConnectOverlay();
+    boot();
+  } else {
+    msg.textContent = "Couldn't connect — please check the URL and key";
+    msg.className = 'msg err';
+  }
+});
+document.getElementById('reconfigure').addEventListener('click', () => showConnectOverlay());
+
+async function tryConnect(url, key){
+  try{
+    const client = createClient(url, key);
+    const { error } = await client.from('items').select('id').limit(1);
+    if (error) return false;
+    supabase = client;
+    return true;
+  }catch(e){ return false; }
+}
+
+async function loadAll(){
+  setStatus('', 'Updating…');
+  const [itemsRes, locRes, locStockRes, txRes] = await Promise.all([
+    supabase.from('current_stock').select('*').order('name'),
+    supabase.from('locations').select('*').order('name'),
+    supabase.from('location_stock').select('*').order('location_name'),
+    supabase.from('transactions').select('*, items(name), locations(name)').order('occurred_on', { ascending:false }).order('created_at', { ascending:false }).limit(40),
+  ]);
+  if (itemsRes.error){ setStatus('down', "Can't reach the database"); return; }
+  items = itemsRes.data || [];
+  locations = locRes.data || [];
+  renderItems(items);
+  renderItemSelect(items);
+  renderLocationOptions(locations);
+  renderLocationStock(locStockRes.data || []);
+  renderTransactions(txRes.data || []);
+  setStatus('live', 'Up to date');
+}
+
+function renderItems(list){
+  const grid = document.getElementById('items-grid');
+  document.getElementById('items-count').textContent = list.length + (list.length === 1 ? ' item' : ' items');
+  if (!list.length){ grid.innerHTML = '<div class="empty">No items yet.</div>'; return; }
+  grid.innerHTML = list.map(it => {
+    let state = 'ok';
+    if (it.on_hand <= it.reorder_threshold) state = 'crit';
+    else if (it.on_hand <= it.reorder_threshold * 1.5) state = 'warn';
+    const pct = it.reorder_threshold > 0 ? Math.max(6, Math.min(100, Math.round((it.on_hand / (it.reorder_threshold * 3)) * 100))) : 100;
+    return `
+      <div class="card ${state !== 'ok' ? state : ''}">
+        ${state !== 'ok' ? `<span class="badge ${state}">${state === 'crit' ? 'Reorder now' : 'Getting low'}</span>` : ''}
+        <div class="name">${it.name}</div>
+        <div class="qty">${it.on_hand}<span>in stock</span></div>
+        <div class="fill-track"><div class="fill-bar ${state !== 'ok' ? state : ''}" style="width:${pct}%"></div></div>
+      </div>`;
+  }).join('');
+}
+
+function renderItemSelect(list){
+  const sel = document.getElementById('f-item');
+  sel.innerHTML = list.map(it => `<option value="${it.item_id}">${it.name} — ${it.on_hand} in stock</option>`).join('');
+}
+
+function renderLocationOptions(list){
+  const dl = document.getElementById('location-options');
+  dl.innerHTML = list.map(l => `<option value="${l.name}"></option>`).join('');
+}
+
+function renderLocationStock(rows){
+  const tbody = document.querySelector('#location-table tbody');
+  document.getElementById('location-count').textContent = rows.length ? [...new Set(rows.map(r=>r.location_id))].length + ' locations' : '';
+  const active = rows.filter(r => r.net_quantity !== 0);
+  if (!active.length){ tbody.innerHTML = '<tr><td colspan="3" class="empty">Nothing sent out yet.</td></tr>'; return; }
+  tbody.innerHTML = active.map(r => `
+    <tr><td>${r.location_name}</td><td>${r.item_name}</td><td style="text-align:right; font-weight:600;">${r.net_quantity}</td></tr>
+  `).join('');
+}
+
+function renderTransactions(rows){
+  const tbody = document.querySelector('#tx-table tbody');
+  document.getElementById('tx-count').textContent = rows.length ? 'Last ' + rows.length : '';
+  if (!rows.length){ tbody.innerHTML = '<tr><td colspan="6" class="empty">Nothing logged yet.</td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-size:13px; color:var(--text-dim); white-space:nowrap;">${r.occurred_on}</td>
+      <td><span class="pill ${r.type}">${TYPE_LABEL[r.type] || r.type}</span></td>
+      <td>${r.items ? r.items.name : '—'}</td>
+      <td style="text-align:right; font-weight:600;">${r.quantity}</td>
+      <td>${r.locations ? r.locations.name : '—'}</td>
+      <td style="color:var(--text-dim); font-size:13px;">${[r.reference, r.notes].filter(Boolean).join(' — ') || '—'}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('type-pick').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-t]');
+  if (!btn) return;
+  selectedType = btn.dataset.t;
+  document.querySelectorAll('#type-pick button').forEach(b => b.classList.toggle('active', b === btn));
+});
+
+document.getElementById('f-submit').addEventListener('click', async () => {
+  const msg = document.getElementById('form-msg');
+  const itemId = document.getElementById('f-item').value;
+  const qty = parseInt(document.getElementById('f-qty').value, 10);
+  const date = document.getElementById('f-date').value || new Date().toISOString().slice(0,10);
+  const locationName = document.getElementById('f-location').value.trim();
+  const reference = document.getElementById('f-reference').value.trim();
+  const notes = document.getElementById('f-notes').value.trim();
+
+  if (!itemId){ msg.textContent = 'Please pick an item'; msg.className = 'msg err'; return; }
+  if (!qty || qty <= 0){ msg.textContent = 'Please enter how many'; msg.className = 'msg err'; return; }
+
+  const btn = document.getElementById('f-submit');
+  btn.disabled = true; msg.textContent = 'Saving…'; msg.className = 'msg';
+
+  let locationId = null;
+  if (locationName){
+    const existing = locations.find(l => l.name.toLowerCase() === locationName.toLowerCase());
+    if (existing){ locationId = existing.id; }
+    else {
+      const { data, error } = await supabase.from('locations').insert({ name: locationName, kind: 'field' }).select().single();
+      if (!error) locationId = data.id;
+    }
+  }
+
+  const { error } = await supabase.from('transactions').insert({
+    item_id: itemId, location_id: locationId, type: selectedType,
+    quantity: qty, occurred_on: date, reference: reference || null, notes: notes || null,
+  });
+
+  btn.disabled = false;
+  if (error){ msg.textContent = 'Something went wrong: ' + error.message; msg.className = 'msg err'; return; }
+
+  msg.textContent = 'Saved ✓'; msg.className = 'msg ok';
+  document.getElementById('f-qty').value = '';
+  document.getElementById('f-location').value = '';
+  document.getElementById('f-reference').value = '';
+  document.getElementById('f-notes').value = '';
+  await loadAll();
+  setTimeout(() => { msg.textContent = ''; }, 2500);
+});
+
+async function boot(){
+  document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+  const cfg = (await loadConfig()) || DEFAULT_CFG;
+  const ok = await tryConnect(cfg.url, cfg.key);
+  if (!ok){ showConnectOverlay('Connection failed — please reconnect'); setStatus('down','Not connected'); return; }
+  await loadAll();
+  setInterval(() => { if (supabase) loadAll(); }, 30000);
+}
+boot();
+</script>
+</body>
+</html>
